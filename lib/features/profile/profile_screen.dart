@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/mock/mock_data.dart';
+import '../community/community_members_screen.dart';
+import '../messages/messages_list_screen.dart';
+import '../requests/owner_dashboard_screen.dart';
+import '../requests/tool_return_screen.dart';
+import '../tools/available_tools_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -281,6 +286,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
                   title: const Text('Location', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   subtitle: Text(_location, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          // Quick access menu to all Shareva features
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border, width: 0.8),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.handyman_outlined, color: AppColors.primary),
+                  title: const Text('Available Tools'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const AvailableToolsScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.dashboard_outlined, color: AppColors.primary),
+                  title: const Text('Owner Dashboard'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const OwnerDashboardScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.assignment_return_outlined, color: AppColors.primary),
+                  title: const Text('Tool Returns'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ToolReturnScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.people_outline_rounded, color: AppColors.primary),
+                  title: const Text('Community Members'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const CommunityMembersScreen()),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
+                  title: const Text('Messages'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const MessagesListScreen()),
+                  ),
                 ),
               ],
             ),
