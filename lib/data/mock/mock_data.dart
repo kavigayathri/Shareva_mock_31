@@ -10,6 +10,8 @@ class MockData {
   static const CommunityMember currentUser = CommunityMember(
     id: 'u1',
     name: 'Aarav Patel',
+    email: 'aarav.patel@shareva.local',
+    phone: '+1 (555) 234-8910',
     neighborhood: 'Oakridge Commons',
     rating: 4.9,
     toolsShared: 6,

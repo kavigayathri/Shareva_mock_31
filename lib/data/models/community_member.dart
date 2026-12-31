@@ -1,6 +1,8 @@
 class CommunityMember {
   final String id;
   final String name;
+  final String email;
+  final String phone;
   final String neighborhood;
   final double rating;
   final int toolsShared;
@@ -10,6 +12,8 @@ class CommunityMember {
   const CommunityMember({
     required this.id,
     required this.name,
+    this.email = '',
+    this.phone = '',
     required this.neighborhood,
     required this.rating,
     required this.toolsShared,
