@@ -18,15 +18,26 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nearbyTools = MockData.tools.take(4).toList();
+    final firstName = MockData.currentUser.name.split(' ').first;
+    final availableTools =
+        MockData.tools.where((tool) => tool.isAvailable).take(3).toList();
+    final recentlyShared = MockData.tools.reversed.take(3).toList();
+    final popularCategories = AppConstants.categories.skip(1).take(6).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppConstants.appName),
             Text(
+              'Hi, $firstName 👋',
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const Text(
               'Oakridge Commons',
               style: TextStyle(
                 fontSize: 13,
@@ -38,7 +49,16 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: onShareTap,
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            tooltip: 'Share a tool',
+          ),
+          IconButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('No new notifications.')),
+              );
+            },
             icon: const Icon(Icons.notifications_outlined),
             tooltip: 'Notifications',
           ),
@@ -46,40 +66,69 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
         children: [
-          // Hero welcome card
+          // Search bar
+          GestureDetector(
+            onTap: onExploreTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.softShadow,
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Search drills, ladders, garden tools...',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.tune_rounded, color: AppColors.primary, size: 20),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Hero banner
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: AppColors.softShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Need a tool today?',
+                  'Shareva tools,\nBuild community',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 21,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
-                  'Borrow from trusted neighbors or share tools sitting idle in your garage.',
+                  'Borrow from trusted neighbors or share tools sitting idle at home.',
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.9),
-                    fontSize: 14,
+                    fontSize: 13.5,
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     ElevatedButton.icon(
@@ -88,8 +137,8 @@ class HomeScreen extends StatelessWidget {
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.primaryDark,
                       ),
-                      icon: const Icon(Icons.search_rounded, size: 18),
-                      label: const Text('Find Tools'),
+                      icon: const Icon(Icons.explore_rounded, size: 18),
+                      label: const Text('Explore'),
                     ),
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
@@ -102,61 +151,82 @@ class HomeScreen extends StatelessWidget {
                           vertical: 14,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Share'),
+                      label: const Text('Share Tool'),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
 
-          // Quick stats row
-          const Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.handyman_rounded,
-                  value: '42',
-                  label: 'Tools Nearby',
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.people_outline_rounded,
-                  value: '18',
-                  label: 'Active Neighbors',
-                ),
-              ),
-            ],
+          // Popular Categories
+          _SectionHeader(
+            title: 'Popular Categories',
+            actionLabel: 'All',
+            onAction: onExploreTap,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: popularCategories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final category = popularCategories[index];
+                return ActionChip(
+                  avatar: const Icon(
+                    Icons.handyman_outlined,
+                    size: 16,
+                    color: AppColors.primaryDark,
+                  ),
+                  label: Text(category),
+                  backgroundColor: AppColors.surface,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  onPressed: onExploreTap,
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 22),
 
-          // Nearby tools section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Available Near You',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              TextButton(
-                onPressed: onExploreTap,
-                child: const Text('See all'),
-              ),
-            ],
+          // Available Tools
+          _SectionHeader(
+            title: 'Available Tools',
+            actionLabel: 'See all',
+            onAction: onExploreTap,
           ),
           const SizedBox(height: 8),
-          ...nearbyTools.map(
+          ...availableTools.map(
+            (tool) => ToolCard(
+              tool: tool,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ToolDetailScreen(tool: tool),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Recently Shared Tools
+          _SectionHeader(
+            title: 'Recently Shared',
+            actionLabel: 'Browse',
+            onAction: onExploreTap,
+          ),
+          const SizedBox(height: 8),
+          ...recentlyShared.map(
             (tool) => ToolCard(
               tool: tool,
               onTap: () {
@@ -174,59 +244,39 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final String value;
-  final String label;
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final String actionLabel;
+  final VoidCallback onAction;
 
-  const _StatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
+  const _SectionHeader({
+    required this.title,
+    required this.actionLabel,
+    required this.onAction,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppColors.primaryDark, size: 22),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
+            color: AppColors.textPrimary,
           ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+        ),
+        TextButton(
+          onPressed: onAction,
+          child: Text(
+            actionLabel,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
