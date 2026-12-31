@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/tool_card.dart';
 import '../../data/mock/mock_data.dart';
+import '../notifications/notifications_screen.dart';
 import '../tool_detail/tool_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -55,8 +56,10 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No new notifications.')),
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
               );
             },
             icon: const Icon(Icons.notifications_outlined),
