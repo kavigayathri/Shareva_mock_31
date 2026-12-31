@@ -16,16 +16,23 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _locationController = TextEditingController(text: 'Oakridge Commons');
 
   String _category = AppConstants.categories[1];
   String _condition = AppConstants.conditions[0];
   int _maxDays = 3;
+  bool _hasSelectedImage = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
+    _locationController.dispose();
     super.dispose();
+  }
+
+  void _pickImage() {
+    setState(() => _hasSelectedImage = !_hasSelectedImage);
   }
 
   void _submit() {
@@ -33,7 +40,9 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('"${_nameController.text.trim()}" is now listed on Shareva!'),
+        content: Text(
+          '"${_nameController.text.trim()}" added at ${_locationController.text.trim()}!',
+        ),
       ),
     );
     _nameController.clear();
@@ -42,6 +51,7 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
       _category = AppConstants.categories[1];
       _condition = AppConstants.conditions[0];
       _maxDays = 3;
+      _hasSelectedImage = false;
     });
     widget.onToolShared();
   }
@@ -51,45 +61,75 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
     final shareCategories = AppConstants.categories.skip(1).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Share a Tool')),
+      appBar: AppBar(title: const Text('Add Tool')),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Container(
-              height: 120,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.add_a_photo_outlined,
-                    size: 32,
-                    color: AppColors.primaryDark,
+            // Image upload area
+            InkWell(
+              onTap: _pickImage,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                height: 148,
+                decoration: BoxDecoration(
+                  color: _hasSelectedImage
+                      ? AppColors.availableBg
+                      : AppColors.primaryLight.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _hasSelectedImage
+                        ? AppColors.available
+                        : AppColors.primary.withOpacity(0.35),
+                    width: 1.2,
                   ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Add a photo (coming soon)',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.primaryDark,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _hasSelectedImage
+                          ? Icons.check_circle_rounded
+                          : Icons.add_a_photo_outlined,
+                      size: 36,
+                      color: _hasSelectedImage
+                          ? AppColors.available
+                          : AppColors.primaryDark,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      _hasSelectedImage
+                          ? 'Tool photo attached (tap to change)'
+                          : 'Upload Tool Image',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _hasSelectedImage
+                            ? AppColors.available
+                            : AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Tap to select from gallery or camera',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
             TextFormField(
               controller: _nameController,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                 labelText: 'Tool Name',
                 hintText: 'e.g. Cordless Jigsaw',
+                prefixIcon: Icon(Icons.handyman_outlined),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -99,9 +139,27 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
               },
             ),
             const SizedBox(height: 14),
+            TextFormField(
+              controller: _descriptionController,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                hintText: 'Include accessories, safety tips, or usage notes...',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().length < 10) {
+                  return 'Please add a short description (at least 10 characters)';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               value: _category,
-              decoration: const InputDecoration(labelText: 'Category'),
+              decoration: const InputDecoration(
+                labelText: 'Category',
+                prefixIcon: Icon(Icons.category_outlined),
+              ),
               items: shareCategories
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
@@ -112,7 +170,10 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               value: _condition,
-              decoration: const InputDecoration(labelText: 'Condition'),
+              decoration: const InputDecoration(
+                labelText: 'Condition',
+                prefixIcon: Icon(Icons.verified_outlined),
+              ),
               items: AppConstants.conditions
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
@@ -122,15 +183,15 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
             ),
             const SizedBox(height: 14),
             TextFormField(
-              controller: _descriptionController,
-              maxLines: 3,
+              controller: _locationController,
               decoration: const InputDecoration(
-                labelText: 'Description & Pickup Notes',
-                hintText: 'Include accessories, safety tips, or pickup times...',
+                labelText: 'Location / Neighborhood',
+                hintText: 'e.g. Oakridge Commons',
+                prefixIcon: Icon(Icons.location_on_outlined),
               ),
               validator: (value) {
-                if (value == null || value.trim().length < 10) {
-                  return 'Please add a short description (at least 10 characters)';
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter a pickup location';
                 }
                 return null;
               },
@@ -162,10 +223,13 @@ class _ShareToolScreenState extends State<ShareToolScreen> {
               onChanged: (value) => setState(() => _maxDays = value.round()),
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _submit,
-              icon: const Icon(Icons.publish_rounded),
-              label: const Text('List Tool for Community'),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _submit,
+                icon: const Icon(Icons.publish_rounded),
+                label: const Text('Submit Tool'),
+              ),
             ),
           ],
         ),
