@@ -2,38 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tool_item.dart';
+import '../requests/borrow_request_screen.dart';
 
 class ToolDetailScreen extends StatelessWidget {
   final ToolItem tool;
 
   const ToolDetailScreen({super.key, required this.tool});
 
-  void _confirmBorrowRequest(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Request to Borrow'),
-        content: Text(
-          'Send a borrow request to ${tool.owner.name} for "${tool.name}" (up to ${tool.maxBorrowDays} days)?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Borrow request sent for ${tool.name}!'),
-                ),
-              );
-            },
-            child: const Text('Send Request'),
-          ),
-        ],
+  void _openBorrowRequest(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BorrowRequestScreen(initialTool: tool),
       ),
     );
   }
@@ -217,7 +196,7 @@ class ToolDetailScreen extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed:
-                  tool.isAvailable ? () => _confirmBorrowRequest(context) : null,
+                  tool.isAvailable ? () => _openBorrowRequest(context) : null,
               icon: const Icon(Icons.swap_horiz_rounded),
               label: Text(
                 tool.isAvailable
