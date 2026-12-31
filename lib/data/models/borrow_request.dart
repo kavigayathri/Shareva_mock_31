@@ -1,6 +1,6 @@
 import 'tool_item.dart';
 
-enum RequestStatus { pending, approved, returned }
+enum RequestStatus { pending, approved, rejected, completed }
 
 class BorrowRequest {
   final String id;
@@ -18,4 +18,15 @@ class BorrowRequest {
     required this.isIncoming,
     required this.status,
   });
+
+  BorrowRequest copyWith({RequestStatus? status}) {
+    return BorrowRequest(
+      id: id,
+      tool: tool,
+      borrowerName: borrowerName,
+      dateRange: dateRange,
+      isIncoming: isIncoming,
+      status: status ?? this.status,
+    );
+  }
 }

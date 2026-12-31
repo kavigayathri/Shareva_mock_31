@@ -9,28 +9,40 @@ class RequestsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final incoming = MockData.requests.where((r) => r.isIncoming).toList();
-    final outgoing = MockData.requests.where((r) => !r.isIncoming).toList();
+    final all = MockData.requests;
 
     return DefaultTabController(
-      length: 2,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Borrow Requests'),
+          title: const Text('My Requests'),
           bottom: const TabBar(
+            isScrollable: true,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: AppColors.primary,
             tabs: [
-              Tab(text: 'Borrowed by Me'),
-              Tab(text: 'Lending Out'),
+              Tab(text: 'Pending'),
+              Tab(text: 'Approved'),
+              Tab(text: 'Rejected'),
+              Tab(text: 'Completed'),
             ],
           ),
         ),
         body: TabBarView(
           children: [
-            _RequestList(requests: outgoing),
-            _RequestList(requests: incoming),
+            _RequestList(
+              requests: all.where((r) => r.status == RequestStatus.pending).toList(),
+            ),
+            _RequestList(
+              requests: all.where((r) => r.status == RequestStatus.approved).toList(),
+            ),
+            _RequestList(
+              requests: all.where((r) => r.status == RequestStatus.rejected).toList(),
+            ),
+            _RequestList(
+              requests: all.where((r) => r.status == RequestStatus.completed).toList(),
+            ),
           ],
         ),
       ),
@@ -48,7 +60,7 @@ class _RequestList extends StatelessWidget {
     if (requests.isEmpty) {
       return const Center(
         child: Text(
-          'No requests yet.',
+          'No requests in this category.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -83,7 +95,7 @@ class _RequestList extends StatelessWidget {
                         req.tool.name,
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -127,7 +139,8 @@ class _StatusPill extends StatelessWidget {
     final (label, bg, fg) = switch (status) {
       RequestStatus.pending => ('Pending', AppColors.pendingBg, AppColors.pending),
       RequestStatus.approved => ('Approved', AppColors.availableBg, AppColors.available),
-      RequestStatus.returned => ('Returned', AppColors.border, AppColors.textSecondary),
+      RequestStatus.rejected => ('Rejected', const Color(0xFFFEE2E2), AppColors.error),
+      RequestStatus.completed => ('Completed', AppColors.border, AppColors.textSecondary),
     };
 
     return Container(
@@ -138,7 +151,7 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
       ),
     );
   }

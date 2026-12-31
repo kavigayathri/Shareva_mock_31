@@ -159,7 +159,7 @@ class MockData {
       borrowerName: 'You',
       dateRange: 'Dec 20 – Dec 22',
       isIncoming: false,
-      status: RequestStatus.returned,
+      status: RequestStatus.completed,
     ),
   ];
 }
