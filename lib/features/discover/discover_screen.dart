@@ -34,6 +34,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       final matchesQuery = query.isEmpty ||
           tool.name.toLowerCase().contains(query) ||
           tool.category.toLowerCase().contains(query) ||
+          tool.owner.neighborhood.toLowerCase().contains(query) ||
           tool.description.toLowerCase().contains(query);
       final matchesAvailability = !_onlyAvailable || tool.isAvailable;
       return matchesCategory && matchesQuery && matchesAvailability;
@@ -49,7 +50,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               controller: _searchController,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Search drills, ladders, trimmers...',
+                hintText: 'Search by name, category, or location...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: query.isNotEmpty
                     ? IconButton(
