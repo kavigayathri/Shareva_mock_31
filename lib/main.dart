@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
-import 'features/navigation/main_shell.dart';
+import 'features/splash/splash_screen.dart';
 
 void main() {
   runApp(const SharevaApp());
@@ -16,7 +16,7 @@ class SharevaApp extends StatelessWidget {
       title: 'Shareva',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const MainShell(),
+      home: const SplashScreen(),
     );
   }
 }
