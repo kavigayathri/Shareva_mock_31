@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
     final availableTools =
         MockData.tools.where((tool) => tool.isAvailable).take(3).toList();
     final recentlyShared = MockData.tools.reversed.take(3).toList();
-    final popularCategories = AppConstants.categories.skip(1).take(6).toList();
+    final popularCategories = AppConstants.toolCategories;
 
     return Scaffold(
       appBar: AppBar(
@@ -172,26 +172,58 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 44,
+            height: 98,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: popularCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
                 final category = popularCategories[index];
-                return ActionChip(
-                  avatar: const Icon(
-                    Icons.handyman_outlined,
-                    size: 16,
-                    color: AppColors.primaryDark,
+                return InkWell(
+                  onTap: onExploreTap,
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    width: 96,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border, width: 0.8),
+                      boxShadow: AppColors.softShadow,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: category.color.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            category.icon,
+                            size: 22,
+                            color: category.color,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          category.name.split(' ').first,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  label: Text(category),
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  onPressed: onExploreTap,
                 );
               },
             ),
